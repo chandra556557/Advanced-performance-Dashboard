@@ -1,0 +1,114 @@
+{
+  "summary": {
+    "passed": 8,
+    "failed": 3,
+    "duration": 998,
+    "timestamp": "2025-08-13T09:37:33.539Z"
+  },
+  "tests": [
+    {
+      "test": "Fluentd Installation",
+      "passed": false,
+      "message": "Fluentd is not installed or not accessible",
+      "details": {
+        "error": "Fluentd not available: Command failed: fluentd --version\n'fluentd' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n"
+      },
+      "timestamp": "2025-08-13T09:37:32.745Z"
+    },
+    {
+      "test": "Fluentd Health Check",
+      "passed": false,
+      "message": "Fluentd health check failed",
+      "details": {
+        "error": "Fluentd not available: Command failed: fluentd --version\n'fluentd' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n"
+      },
+      "timestamp": "2025-08-13T09:37:32.815Z"
+    },
+    {
+      "test": "Directory Setup",
+      "passed": true,
+      "message": "Required directories exist",
+      "details": {
+        "configDir": true,
+        "outputDir": true
+      },
+      "timestamp": "2025-08-13T09:37:32.822Z"
+    },
+    {
+      "test": "Config Generation (apache)",
+      "passed": true,
+      "message": "Configuration generated successfully",
+      "details": {
+        "configPath": "C:\\Users\\Chandra.Nannapaneni\\Downloads\\project-bolt-sb1-9m3eldky (8)\\project\\backend\\fluentd\\configs\\test-apache-001.conf",
+        "configLength": 796
+      },
+      "timestamp": "2025-08-13T09:37:32.837Z"
+    },
+    {
+      "test": "Config Generation (nginx)",
+      "passed": true,
+      "message": "Configuration generated successfully",
+      "details": {
+        "configPath": "C:\\Users\\Chandra.Nannapaneni\\Downloads\\project-bolt-sb1-9m3eldky (8)\\project\\backend\\fluentd\\configs\\test-nginx-001.conf",
+        "configLength": 790
+      },
+      "timestamp": "2025-08-13T09:37:32.852Z"
+    },
+    {
+      "test": "Config Generation (json)",
+      "passed": true,
+      "message": "Configuration generated successfully",
+      "details": {
+        "configPath": "C:\\Users\\Chandra.Nannapaneni\\Downloads\\project-bolt-sb1-9m3eldky (8)\\project\\backend\\fluentd\\configs\\test-json-001.conf",
+        "configLength": 782
+      },
+      "timestamp": "2025-08-13T09:37:32.865Z"
+    },
+    {
+      "test": "Config Generation (custom)",
+      "passed": true,
+      "message": "Configuration generated successfully",
+      "details": {
+        "configPath": "C:\\Users\\Chandra.Nannapaneni\\Downloads\\project-bolt-sb1-9m3eldky (8)\\project\\backend\\fluentd\\configs\\test-custom-001.conf",
+        "configLength": 870
+      },
+      "timestamp": "2025-08-13T09:37:32.876Z"
+    },
+    {
+      "test": "Service Integration",
+      "passed": true,
+      "message": "FluentdService instantiated correctly",
+      "details": {
+        "host": "localhost",
+        "port": 24224,
+        "hasLogger": true
+      },
+      "timestamp": "2025-08-13T09:37:32.884Z"
+    },
+    {
+      "test": "Log Processing",
+      "passed": false,
+      "message": "Skipped - Fluentd not available",
+      "details": {
+        "reason": "Fluentd installation test failed"
+      },
+      "timestamp": "2025-08-13T09:37:32.886Z"
+    },
+    {
+      "test": "Docker Availability",
+      "passed": true,
+      "message": "Docker is available",
+      "details": {
+        "version": "Docker version 28.0.4, build b8034c0"
+      },
+      "timestamp": "2025-08-13T09:37:33.182Z"
+    },
+    {
+      "test": "Fluentd Docker Image",
+      "passed": true,
+      "message": "Fluentd Docker image is available",
+      "details": {},
+      "timestamp": "2025-08-13T09:37:33.530Z"
+    }
+  ]
+}

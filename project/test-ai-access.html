@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Dashboard Access Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .button:hover { background-color: #0056b3; }
+        .code {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            margin: 10px 0;
+            border-left: 4px solid #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧠 AI Dashboard Access Test</h1>
+        
+        <div class="info">
+            <strong>Testing AI Engine Accessibility</strong><br>
+            This page will help verify if the AI Dashboard is properly integrated and accessible.
+        </div>
+
+        <h2>📊 System Status</h2>
+        <div id="frontend-status" class="status">🔄 Checking Frontend...</div>
+        <div id="backend-status" class="status">🔄 Checking Backend...</div>
+        <div id="ai-status" class="status">🔄 Checking AI Engine...</div>
+
+        <h2>🚀 Access Instructions</h2>
+        <div class="code">
+            <strong>Step 1:</strong> Open the main application<br>
+            <a href="http://localhost:5173" target="_blank" class="button">Open JMeter Dashboard</a>
+        </div>
+
+        <div class="code">
+            <strong>Step 2:</strong> Navigate to AI Analysis<br>
+            • Look for "AI Analysis" tab in the main navigation<br>
+            • It should have a brain icon (🧠)<br>
+            • Click on it to access the AI Dashboard
+        </div>
+
+        <div class="code">
+            <strong>Step 3:</strong> Test AI Features<br>
+            • Upload JMeter test results (or use demo data)<br>
+            • Select AI Engine (Frontend/Backend/Enterprise)<br>
+            • Click "Run AI Analysis" button<br>
+            • View AI insights and recommendations
+        </div>
+
+        <h2>🔧 Troubleshooting</h2>
+        <div id="troubleshooting">
+            <p><strong>If AI Analysis tab is missing:</strong></p>
+            <ul>
+                <li>Refresh the browser page</li>
+                <li>Check browser console for errors (F12)</li>
+                <li>Verify both frontend and backend are running</li>
+            </ul>
+            
+            <p><strong>If AI Analysis doesn't work:</strong></p>
+            <ul>
+                <li>Check that backend is running on port 3001</li>
+                <li>Verify sample data is uploaded</li>
+                <li>Try different AI engines (Frontend AI should always work)</li>
+            </ul>
+        </div>
+
+        <h2>📋 Quick Test</h2>
+        <button onclick="testAIAccess()" class="button">🧪 Test AI Access</button>
+        <div id="test-results"></div>
+    </div>
+
+    <script>
+        // Test system status
+        async function checkStatus() {
+            // Check Frontend
+            try {
+                const frontendResponse = await fetch('http://localhost:5173');
+                document.getElementById('frontend-status').className = 'status success';
+                document.getElementById('frontend-status').innerHTML = '✅ Frontend: Running (Port 5173)';
+            } catch (error) {
+                document.getElementById('frontend-status').className = 'status error';
+                document.getElementById('frontend-status').innerHTML = '❌ Frontend: Not accessible';
+            }
+
+            // Check Backend
+            try {
+                const backendResponse = await fetch('http://localhost:3001/api/health');
+                document.getElementById('backend-status').className = 'status success';
+                document.getElementById('backend-status').innerHTML = '✅ Backend: Running (Port 3001)';
+            } catch (error) {
+                document.getElementById('backend-status').className = 'status error';
+                document.getElementById('backend-status').innerHTML = '❌ Backend: Not accessible';
+            }
+
+            // Check AI Engine
+            try {
+                const aiResponse = await fetch('http://localhost:3001/api/ai/insights', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        analysisData: { results: [], stats: [] },
+                        options: {}
+                    })
+                });
+                document.getElementById('ai-status').className = 'status success';
+                document.getElementById('ai-status').innerHTML = '✅ AI Engine: Operational';
+            } catch (error) {
+                document.getElementById('ai-status').className = 'status error';
+                document.getElementById('ai-status').innerHTML = '❌ AI Engine: Not responding';
+            }
+        }
+
+        async function testAIAccess() {
+            const resultsDiv = document.getElementById('test-results');
+            resultsDiv.innerHTML = '<div class="info">🔄 Testing AI access...</div>';
+            
+            try {
+                // Test if we can reach the main app
+                const response = await fetch('http://localhost:5173');
+                if (response.ok) {
+                    resultsDiv.innerHTML = `
+                        <div class="success">
+                            ✅ <strong>AI Dashboard should be accessible!</strong><br>
+                            • Frontend is running<br>
+                            • Open <a href="http://localhost:5173" target="_blank">http://localhost:5173</a><br>
+                            • Look for "AI Analysis" tab with brain icon<br>
+                            • If tab is missing, check browser console (F12) for errors
+                        </div>
+                    `;
+                } else {
+                    resultsDiv.innerHTML = '<div class="error">❌ Frontend not accessible. Please start the development server.</div>';
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = '<div class="error">❌ Cannot connect to frontend. Please ensure the development server is running.</div>';
+            }
+        }
+
+        // Run status check on page load
+        checkStatus();
+    </script>
+</body>
+</html>

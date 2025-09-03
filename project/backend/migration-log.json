@@ -1,0 +1,49 @@
+{
+  "migration_date": "2025-08-25T10:45:54.184Z",
+  "mongo_config": {
+    "url": "[REDACTED]",
+    "dbName": "jmeter_dashboard"
+  },
+  "postgres_config": {
+    "host": "postgres",
+    "port": "5432",
+    "database": "jmeter_dashboard",
+    "user": "postgres",
+    "password": "[REDACTED]"
+  },
+  "log_entries": [
+    {
+      "timestamp": "2025-08-25T10:45:54.035Z",
+      "message": "Error migrating test results",
+      "data": {
+        "error": "Topology is closed"
+      }
+    },
+    {
+      "timestamp": "2025-08-25T10:45:54.040Z",
+      "message": "Error migrating error analysis",
+      "data": {
+        "error": "Topology is closed"
+      }
+    },
+    {
+      "timestamp": "2025-08-25T10:45:54.043Z",
+      "message": "Error migrating performance metrics",
+      "data": {
+        "error": "Topology is closed"
+      }
+    },
+    {
+      "timestamp": "2025-08-25T10:45:54.044Z",
+      "message": "🔍 Validating migration...",
+      "data": null
+    },
+    {
+      "timestamp": "2025-08-25T10:45:54.182Z",
+      "message": "Validation failed",
+      "data": {
+        "error": "relation \"error_analysis\" does not exist"
+      }
+    }
+  ]
+}

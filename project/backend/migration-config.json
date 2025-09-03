@@ -1,0 +1,64 @@
+{
+  "mongodb": {
+    "url": "mongodb://localhost:27017",
+    "dbName": "jmeter_dashboard",
+    "collections": {
+      "testResults": "testResults",
+      "errorAnalysis": "errorAnalysis",
+      "performanceMetrics": "performanceMetrics"
+    }
+  },
+  "postgresql": {
+    "host": "localhost",
+    "port": 5432,
+    "database": "jmeter_dashboard",
+    "user": "postgres",
+    "password": null
+  },
+  "migration": {
+    "batchSize": 100,
+    "logLevel": "info",
+    "dryRun": false,
+    "skipExisting": true,
+    "validateAfterMigration": true
+  },
+  "fieldMappings": {
+    "testResults": {
+      "_id": "id",
+      "testName": "test_name",
+      "totalSamples": "total_samples",
+      "errorCount": "error_count",
+      "errorPercentage": "error_percentage",
+      "averageResponseTime": "average_response_time",
+      "minResponseTime": "min_response_time",
+      "maxResponseTime": "max_response_time",
+      "receivedKBPerSec": "received_kb_per_sec",
+      "sentKBPerSec": "sent_kb_per_sec",
+      "rawData": "raw_data",
+      "createdAt": "created_at",
+      "updatedAt": "updated_at"
+    },
+    "errorAnalysis": {
+      "_id": "id",
+      "testResultId": "test_result_id",
+      "errorType": "error_type",
+      "errorMessage": "error_message",
+      "errorCount": "error_count",
+      "errorPercentage": "error_percentage",
+      "firstOccurrence": "first_occurrence",
+      "lastOccurrence": "last_occurrence",
+      "affectedSamples": "affected_samples",
+      "createdAt": "created_at",
+      "updatedAt": "updated_at"
+    },
+    "performanceMetrics": {
+      "_id": "id",
+      "testResultId": "test_result_id",
+      "metricName": "metric_name",
+      "metricValue": "metric_value",
+      "metricUnit": "metric_unit",
+      "createdAt": "created_at",
+      "updatedAt": "updated_at"
+    }
+  }
+}

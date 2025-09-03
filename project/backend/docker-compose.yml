@@ -1,0 +1,103 @@
+version: '3.8'
+
+services:
+  # PostgreSQL database
+  postgres:
+    image: postgres:15-alpine
+    container_name: jmeter-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=jmeter_dashboard
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=secure_password_123
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8 --lc-collate=C --lc-ctype=C
+      - POSTGRES_HOST_AUTH_METHOD=trust
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d jmeter_dashboard"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - jmeter-network
+
+  # Fluentd service for log processing
+  fluentd:
+    image: fluent/fluentd:v1.16-debian-1
+    container_name: jmeter-fluentd
+    ports:
+      - "24224:24224"  # Forward input
+      - "9880:9880"    # HTTP input
+    volumes:
+      - ./fluentd/configs:/fluentd/etc:ro
+      - ./fluentd/output:/fluentd/output
+      - ./fluentd/plugins:/fluentd/plugins:ro
+      - ./uploads:/fluentd/input:ro
+    environment:
+      - FLUENTD_CONF=fluent.conf
+      - FLUENTD_OPT=-v
+    command: ["fluentd", "-c", "/fluentd/etc/fluent.conf", "-v"]
+    restart: unless-stopped
+    networks:
+      - jmeter-network
+
+  # Node.js API server
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+    networks:
+      - jmeter-network
+    environment:
+      - NODE_ENV=development
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=jmeter_dashboard
+      - DB_USER=postgres
+      - WS_PORT=8127
+      - STATSD_PORT=8128
+
+  # Redis for caching (optional)
+  redis:
+    image: redis:7-alpine
+    container_name: jmeter-redis
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+    networks:
+      - jmeter-network
+
+  # Nginx reverse proxy (optional) - temporarily disabled
+  # nginx:
+  #   image: nginx:alpine
+  #   container_name: jmeter-nginx
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #   volumes:
+  #     - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+  #     - ./nginx/ssl:/etc/nginx/ssl:ro
+  #   depends_on:
+  #     - api
+  #   restart: unless-stopped
+  #   networks:
+  #     - jmeter-network
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  jmeter-network:
+    driver: bridge

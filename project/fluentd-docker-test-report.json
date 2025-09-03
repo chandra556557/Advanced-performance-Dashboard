@@ -1,0 +1,83 @@
+{
+  "summary": {
+    "passed": 7,
+    "failed": 0,
+    "duration": 2272,
+    "successRate": "100.0"
+  },
+  "tests": [
+    {
+      "test": "Docker Availability",
+      "passed": true,
+      "message": "Docker is available",
+      "details": {
+        "version": "Docker version 28.0.4, build b8034c0"
+      },
+      "timestamp": "2025-08-13T09:49:46.935Z"
+    },
+    {
+      "test": "Fluentd Container Status",
+      "passed": true,
+      "message": "Fluentd container is running",
+      "details": {
+        "containerInfo": "jmeter-fluentd\tUp 12 minutes\t0.0.0.0:9880->9880/tcp, 5140/tcp, 0.0.0.0:24224->24224/tcp"
+      },
+      "timestamp": "2025-08-13T09:49:47.357Z"
+    },
+    {
+      "test": "Fluentd HTTP Endpoint",
+      "passed": true,
+      "message": "HTTP endpoint is accessible",
+      "details": {
+        "status": 200,
+        "contentType": "text/plain"
+      },
+      "timestamp": "2025-08-13T09:49:47.625Z"
+    },
+    {
+      "test": "Fluentd Forward Port",
+      "passed": true,
+      "message": "Forward port 24224 is listening",
+      "details": {
+        "netstatOutput": "TCP    0.0.0.0:24224          0.0.0.0:0              LISTENING\r\n  TCP    [::]:24224             [::]:0                 LISTENING\r\n  TCP    [::1]:24224            [::]:0                 LISTENING"
+      },
+      "timestamp": "2025-08-13T09:49:48.258Z"
+    },
+    {
+      "test": "Config Generation",
+      "passed": true,
+      "message": "Configuration generated successfully",
+      "details": {
+        "configPath": "C:\\Users\\Chandra.Nannapaneni\\Downloads\\project-bolt-sb1-9m3eldky (8)\\project\\backend\\fluentd\\configs\\docker-test-001.conf",
+        "configLength": 796
+      },
+      "timestamp": "2025-08-13T09:49:48.292Z"
+    },
+    {
+      "test": "Log Sending",
+      "passed": true,
+      "message": "Successfully sent test log to Fluentd",
+      "details": {
+        "status": 200,
+        "logData": {
+          "timestamp": "2025-08-13T09:49:48.304Z",
+          "level": "info",
+          "message": "Test log entry from Docker Fluentd test",
+          "source": "docker-test"
+        }
+      },
+      "timestamp": "2025-08-13T09:49:48.413Z"
+    },
+    {
+      "test": "Container Logs",
+      "passed": true,
+      "message": "Container logs are accessible",
+      "details": {
+        "logLines": 11,
+        "recentLogs": "{\"worker\":0,\"message\":\"fluentd worker is now running worker=0\"}\n{\"timestamp\":\"2025-08-13T09:49:48.304Z\",\"level\":\"info\",\"message\":\"Test log entry from Docker Fluentd test\",\"source\":\"docker-test\"}\n"
+      },
+      "timestamp": "2025-08-13T09:49:48.880Z"
+    }
+  ],
+  "timestamp": "2025-08-13T09:49:48.887Z"
+}

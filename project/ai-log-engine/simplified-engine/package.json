@@ -1,0 +1,21 @@
+{
+  "name": "ai-log-engine-simplified",
+  "version": "1.0.0",
+  "description": "Simplified version of the AI Log Engine without TensorFlow dependencies",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "natural": "^8.1.0",
+    "simple-statistics": "^7.8.8"
+  }
+}

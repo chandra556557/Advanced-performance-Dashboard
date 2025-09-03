@@ -1,0 +1,26 @@
+/usr/local/lib/python3.11/site-packages/pymilvus/client/__init__.py:6: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html
+  from pkg_resources import DistributionNotFound, get_distribution
+/usr/local/lib/python3.11/site-packages/langchain/llms/__init__.py:549: LangChainDeprecationWarning: Importing LLMs from langchain is deprecated. Importing from langchain will no longer be supported as of langchain==0.2.0. Please import from langchain-community instead:
+`from langchain_community.llms import Ollama`.
+To install langchain-community run `pip install -U langchain-community`.
+  warnings.warn(
+2024-01-15 10:30:45,123 INFO myapp.main Application starting up
+2024-01-15 10:30:45,124 DEBUG myapp.config Loading configuration from config.yaml
+2024-01-15 10:30:45,125 INFO myapp.database Connecting to database
+2024-01-15 10:30:45,200 INFO myapp.database Database connection established
+2024-01-15 10:30:45,201 INFO myapp.server Starting HTTP server on port 8000
+2024-01-15 10:30:45,202 INFO myapp.main Application ready to serve requests
+2024-01-15 10:31:12,456 INFO myapp.api Processing request: GET /api/users
+2024-01-15 10:31:12,458 DEBUG myapp.auth Validating user token
+2024-01-15 10:31:12,459 INFO myapp.api Request completed successfully
+2024-01-15 10:31:45,789 WARNING myapp.cache Cache miss for key: user_123
+2024-01-15 10:31:45,790 INFO myapp.database Querying user data from database
+2024-01-15 10:31:45,850 INFO myapp.cache Cached user data for key: user_123
+2024-01-15 10:32:15,123 ERROR myapp.api Failed to process request: POST /api/orders
+2024-01-15 10:32:15,124 ERROR myapp.validation Invalid order data: missing required field 'customer_id'
+2024-01-15 10:32:15,125 INFO myapp.api Returning error response: 400 Bad Request
+2024-01-15 10:33:00,456 INFO myapp.scheduler Running scheduled task: cleanup_old_sessions
+2024-01-15 10:33:00,500 INFO myapp.scheduler Cleaned up 15 expired sessions
+2024-01-15 10:33:30,789 CRITICAL myapp.database Database connection lost
+2024-01-15 10:33:30,790 ERROR myapp.database Failed to reconnect to database
+2024-01-15 10:33:30,791 INFO myapp.database Attempting database reconnection in 5 seconds

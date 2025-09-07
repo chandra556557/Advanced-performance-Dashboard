@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error Recommendation Engine Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        .test-section h2 {
+            color: #333;
+            margin-top: 0;
+        }
+        .step {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #007bff;
+        }
+        .expected {
+            background: #e8f5e8;
+            padding: 10px;
+            border-left: 4px solid #28a745;
+            margin: 10px 0;
+        }
+        .error-pattern {
+            background: #fff3cd;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #ffc107;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+        .highlight {
+            background: #ffeb3b;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        .status {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 5px 0;
+        }
+        .status.critical { background: #ffebee; color: #c62828; }
+        .status.high { background: #fff3e0; color: #ef6c00; }
+        .status.medium { background: #f3e5f5; color: #7b1fa2; }
+        .status.low { background: #e8f5e8; color: #2e7d32; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Error Recommendation Engine Test Guide</h1>
+        <p>This guide will help you test the Error Recommendation Engine functionality step by step.</p>
+        
+        <div class="test-section">
+            <h2>📋 Testing Steps</h2>
+            
+            <div class="step">
+                <h3>Step 1: Open the Application</h3>
+                <p>Navigate to <a href="http://localhost:5173" target="_blank">http://localhost:5173</a></p>
+            </div>
+            
+            <div class="step">
+                <h3>Step 2: Access Server Log Analyzer</h3>
+                <p>In the sidebar, click on <strong>"Server Log Analyzer"</strong> to expand the menu</p>
+            </div>
+            
+            <div class="step">
+                <h3>Step 3: Upload Test Log File</h3>
+                <p>Click on <strong>"Log Upload"</strong> and upload the <code>test-errors.log</code> file</p>
+                <div class="expected">
+                    <strong>Expected:</strong> File should be parsed successfully and show log statistics
+                </div>
+            </div>
+            
+            <div class="step">
+                <h3>Step 4: Navigate to Error Recommendations</h3>
+                <p>Click on <strong>"Error Recommendations"</strong> in the Server Log Analyzer submenu</p>
+                <div class="expected">
+                    <strong>Expected:</strong> Should show "Error Recommendation Engine" page with detected issues
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>🎯 Expected Error Detections</h2>
+            <p>The following errors from <code>test-errors.log</code> should be detected:</p>
+            
+            <div class="error-pattern">
+                <h4>1. NullPointerException</h4>
+                <pre>java.lang.NullPointerException: Cannot invoke 'String.trim()' on null</pre>
+                <div class="status high">HIGH Severity</div>
+                <p><strong>Should provide:</strong> Null safety recommendations, validation steps</p>
+            </div>
+            
+            <div class="error-pattern">
+                <h4>2. API Timeout</h4>
+                <pre>java.net.SocketTimeoutException: Read timed out after 30s</pre>
+                <div class="status medium">MEDIUM Severity</div>
+                <p><strong>Should provide:</strong> Timeout configuration, retry logic recommendations</p>
+            </div>
+            
+            <div class="error-pattern">
+                <h4>3. Division by Zero</h4>
+                <pre>java.lang.ArithmeticException: Division by zero in calculation</pre>
+                <div class="status high">HIGH Severity</div>
+                <p><strong>Should provide:</strong> Input validation, error handling recommendations</p>
+            </div>
+            
+            <div class="error-pattern">
+                <h4>4. Database Connection Pool</h4>
+                <pre>org.springframework.dao.CannotAcquireLockException: Could not obtain connection from pool</pre>
+                <div class="status critical">CRITICAL Severity</div>
+                <p><strong>Should provide:</strong> Connection pool tuning, database optimization</p>
+            </div>
+            
+            <div class="error-pattern">
+                <h4>5. HTTP Status Errors</h4>
+                <pre>Various 401, 403, 404, 429, 500, 501, 503, 504 status codes</pre>
+                <div class="status medium">MEDIUM-HIGH Severity</div>
+                <p><strong>Should provide:</strong> Authentication, authorization, rate limiting recommendations</p>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>✅ Verification Checklist</h2>
+            <ul>
+                <li>□ Error Recommendation Engine page loads without errors</li>
+                <li>□ Shows "X Issues Detected" in the header</li>
+                <li>□ Left panel shows list of detected errors sorted by urgency</li>
+                <li>□ Clicking on an error shows detailed recommendations</li>
+                <li>□ Each error shows severity level (Critical, High, Medium, Low)</li>
+                <li>□ Recommendations include step-by-step solutions</li>
+                <li>□ Prevention tips are provided for each error type</li>
+                <li>□ Monitoring suggestions are available</li>
+                <li>□ Related errors are cross-referenced</li>
+            </ul>
+        </div>
+        
+        <div class="test-section">
+            <h2>🐛 Troubleshooting</h2>
+            <h3>If Error Recommendations don't appear:</h3>
+            <ol>
+                <li><strong>Check Console:</strong> Open browser DevTools (F12) and check for JavaScript errors</li>
+                <li><strong>Verify Log Upload:</strong> Ensure the log file was successfully parsed</li>
+                <li><strong>Check Network:</strong> Look for failed API calls in the Network tab</li>
+                <li><strong>Verify Navigation:</strong> Make sure you're in the correct section</li>
+                <li><strong>Check Log Format:</strong> Ensure the log file matches expected patterns</li>
+            </ol>
+            
+            <h3>Common Issues:</h3>
+            <ul>
+                <li><strong>"No Error Analysis Data":</strong> Log file wasn't uploaded or parsed correctly</li>
+                <li><strong>"No Critical Errors Detected":</strong> Error patterns don't match log entries</li>
+                <li><strong>Empty recommendations:</strong> LogAnalysis object might be null or incomplete</li>
+            </ul>
+        </div>
+        
+        <div class="test-section">
+            <h2>📊 Expected UI Components</h2>
+            <p>The Error Recommendation Engine should display:</p>
+            <ul>
+                <li><strong>Header:</strong> "Error Recommendation Engine" with issue count</li>
+                <li><strong>Left Panel:</strong> List of detected errors with severity indicators</li>
+                <li><strong>Right Panel:</strong> Detailed recommendations with tabs:</li>
+                <ul>
+                    <li>Recommendations (step-by-step solutions)</li>
+                    <li>Prevention (tips to avoid future occurrences)</li>
+                    <li>Monitoring (what to watch for)</li>
+                </ul>
+                <li><strong>Color Coding:</strong> Red (Critical), Orange (High), Purple (Medium), Green (Low)</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

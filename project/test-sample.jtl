@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testResults version="1.2" properties="5.0" xmlns="http://jmeter.apache.org/results/2.0">
+  <httpSample t="245" lt="240" ts="1640995200000" s="true" lb="HTTP Request" rc="200" rm="OK" tn="Thread Group 1-1" dt="text" by="1024" ng="1" na="1">
+    <java.net.URL>http://example.com/api/test</java.net.URL>
+  </httpSample>
+  <httpSample t="156" lt="150" ts="1640995201000" s="true" lb="HTTP Request" rc="200" rm="OK" tn="Thread Group 1-1" dt="text" by="512" ng="1" na="1">
+    <java.net.URL>http://example.com/api/test2</java.net.URL>
+  </httpSample>
+  <httpSample t="320" lt="315" ts="1640995202000" s="false" lb="HTTP Request" rc="500" rm="Internal Server Error" tn="Thread Group 1-1" dt="text" by="0" ng="1" na="1">
+    <java.net.URL>http://example.com/api/error</java.net.URL>
+  </httpSample>
+</testResults>

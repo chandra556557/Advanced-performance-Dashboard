@@ -1,0 +1,3 @@
+1609459200000,100,Sample Request,200,OK,Thread Group 1-1,text,true,,1024,512,1,1,http://example.com,95,5,10
+1609459201000,150,Another Request,200,OK,Thread Group 1-2,text,true,,2048,1024,1,1,http://example.com/api,140,10,15
+1609459202000,200,Third Request,500,Internal Server Error,Thread Group 1-3,text,false,Connection timeout,0,256,1,1,http://example.com/error,0,0,200

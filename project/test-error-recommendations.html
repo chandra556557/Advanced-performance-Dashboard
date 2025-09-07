@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Error Recommendations</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .error-pattern { background: #f8f9fa; padding: 10px; margin: 10px 0; border-left: 4px solid #dc3545; }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Error Recommendation Engine Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Log File: test-errors.log</h2>
+        <p>This file contains the following error patterns that should be detected:</p>
+        
+        <div class="error-pattern">
+            <h3>1. NullPointerException</h3>
+            <pre>java.lang.NullPointerException: Cannot invoke 'String.trim()' on null</pre>
+            <p><strong>Expected:</strong> Should be detected as "Null Pointer Exception" with HIGH severity</p>
+        </div>
+        
+        <div class="error-pattern">
+            <h3>2. SocketTimeoutException</h3>
+            <pre>java.net.SocketTimeoutException: Read timed out after 30s</pre>
+            <p><strong>Expected:</strong> Should be detected as "API Timeout" with MEDIUM severity</p>
+        </div>
+        
+        <div class="error-pattern">
+            <h3>3. ArithmeticException</h3>
+            <pre>java.lang.ArithmeticException: Division by zero in calculation</pre>
+            <p><strong>Expected:</strong> Should be detected as "Division by Zero" with HIGH severity</p>
+        </div>
+        
+        <div class="error-pattern">
+            <h3>4. Database Connection Issues</h3>
+            <pre>org.springframework.dao.CannotAcquireLockException: Could not obtain connection from pool</pre>
+            <p><strong>Expected:</strong> Should be detected as "Database Connection Pool" with CRITICAL severity</p>
+        </div>
+        
+        <div class="error-pattern">
+            <h3>5. HTTP Status Codes</h3>
+            <pre>Multiple 500, 503, 404, 401, 429 status codes</pre>
+            <p><strong>Expected:</strong> Should be detected as various HTTP error patterns</p>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Testing Instructions</h2>
+        <ol>
+            <li>Open the application at <a href="http://localhost:5173" target="_blank">http://localhost:5173</a></li>
+            <li>Navigate to <strong>Server Log Analyzer → Log Upload</strong></li>
+            <li>Upload the <code>test-errors.log</code> file</li>
+            <li>Navigate to <strong>Server Log Analyzer → Error Recommendations</strong></li>
+            <li>Verify that the following errors are detected and recommendations are provided:</li>
+            <ul>
+                <li>Null Pointer Exception (HIGH severity)</li>
+                <li>API Timeout (MEDIUM severity)</li>
+                <li>Division by Zero (HIGH severity)</li>
+                <li>Database Connection Pool (CRITICAL severity)</li>
+                <li>HTTP Error patterns (various severities)</li>
+            </ul>
+        </ol>
+    </div>
+    
+    <div class="test-section">
+        <h2>Expected Recommendations</h2>
+        <p>The Error Recommendation Engine should provide:</p>
+        <ul>
+            <li><strong>Immediate Actions:</strong> Steps to fix critical issues</li>
+            <li><strong>Prevention Tips:</strong> How to avoid similar errors</li>
+            <li><strong>Monitoring Suggestions:</strong> What to watch for</li>
+            <li><strong>Resource Links:</strong> Documentation and best practices</li>
+        </ul>
+    </div>
+</body>
+</html>

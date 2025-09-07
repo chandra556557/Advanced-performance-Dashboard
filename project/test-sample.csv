@@ -1,0 +1,4 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,success,bytes,latency,grpThreads,allThreads
+1640995200000,245,HTTP Request,200,OK,Thread Group 1-1,true,1024,240,1,1
+1640995201000,156,HTTP Request,200,OK,Thread Group 1-1,true,512,150,1,1
+1640995202000,320,HTTP Request,500,Internal Server Error,Thread Group 1-1,false,0,315,1,1

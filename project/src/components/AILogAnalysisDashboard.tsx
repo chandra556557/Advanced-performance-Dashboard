@@ -61,11 +61,11 @@ export const AILogAnalysisDashboard: React.FC<AILogAnalysisDashboardProps> = ({
     }
   }, [autoRefresh, realTimeMode, onRefresh]);
 
-  const healthScore = analysis.result?.aiInsights?.healthScore || 85;
-  const riskLevel = analysis.result?.aiInsights?.riskLevel || 'medium';
-  const totalEntries = analysis.result?.totalEntries || 0;
-  const errorRate = analysis.result?.summary?.statistics?.errorRate || 0;
-  const processingTime = analysis.metadata?.processingTime || 0;
+  const healthScore = analysis.result?.aiInsights?.healthScore;
+  const riskLevel = analysis.result?.aiInsights?.riskLevel;
+  const totalEntries = analysis.result?.totalEntries;
+  const errorRate = analysis.result?.summary?.statistics?.errorRate;
+  const processingTime = analysis.metadata?.processingTime;
 
   const getHealthColor = (score: number) => {
     if (score >= 80) return 'text-green-600';
@@ -105,11 +105,11 @@ export const AILogAnalysisDashboard: React.FC<AILogAnalysisDashboardProps> = ({
                 <h1 className="text-2xl font-bold text-gray-900">AI Log Analysis Dashboard</h1>
               </div>
               <div className="flex items-center space-x-2">
-                <div className={`px-3 py-1 rounded-full text-sm font-medium ${getRiskColor(riskLevel)}`}>
-                  Risk: {riskLevel.toUpperCase()}
+                <div className={`px-3 py-1 rounded-full text-sm font-medium ${getRiskColor(riskLevel || '')}`}>
+                  Risk: {(riskLevel?.toString()?.toUpperCase()) || '—'}
                 </div>
-                <div className={`px-3 py-1 rounded-full text-sm font-medium ${getHealthColor(healthScore)} bg-gray-100`}>
-                  Health: {healthScore}/100
+                <div className={`px-3 py-1 rounded-full text-sm font-medium ${getHealthColor(typeof healthScore === 'number' ? healthScore : 0)} bg-gray-100`}>
+                  Health: {typeof healthScore === 'number' ? `${healthScore}/100` : '—'}
                 </div>
               </div>
             </div>
@@ -229,28 +229,28 @@ const OverviewTab: React.FC<{ analysis: LogAnalysisResponse }> = ({ analysis }) 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <MetricCard
           title="Total Entries"
-          value={totalEntries.toLocaleString()}
+          value={typeof totalEntries === 'number' ? totalEntries.toLocaleString() : '—'}
           icon={Database}
           color="blue"
           trend={calculateTrend(totalEntries)}
         />
         <MetricCard
           title="Error Rate"
-          value={`${errorRate.toFixed(2)}%`}
+          value={typeof errorRate === 'number' ? `${errorRate.toFixed(2)}%` : '—'}
           icon={AlertTriangle}
           color="red"
           trend={calculateTrend(errorRate, 5)} // Assuming 5% baseline
         />
         <MetricCard
           title="Health Score"
-          value={`${healthScore}/100`}
+          value={typeof healthScore === 'number' ? `${healthScore}/100` : '—'}
           icon={Brain}
           color="purple"
           trend={calculateTrend(healthScore, 80)} // Assuming 80 baseline
         />
         <MetricCard
           title="Processing Time"
-          value={`${processingTime}ms`}
+          value={typeof processingTime === 'number' ? `${processingTime}ms` : '—'}
           icon={Clock}
           color="green"
           trend={calculateTrend(processingTime, 1500)} // Assuming 1500ms baseline
@@ -282,7 +282,7 @@ const OverviewTab: React.FC<{ analysis: LogAnalysisResponse }> = ({ analysis }) 
              <div className="space-y-2">
                <div className="flex justify-between text-sm">
                  <span className="text-gray-600">System Health:</span>
-                 <span className="font-medium">{healthScore}/100</span>
+                 <span className="font-medium">{typeof healthScore === 'number' ? `${healthScore}/100` : '—'}</span>
                </div>
                <div className="flex justify-between text-sm">
                  <span className="text-gray-600">Risk Level:</span>

@@ -89,7 +89,10 @@ class LogAnalysisApiService {
   private baseUrl: string;
 
   constructor() {
-    this.baseUrl = process.env.REACT_APP_API_URL || 'http://localhost:3003/api';
+    const envBase = (import.meta as any)?.env?.VITE_API_URL
+      || (typeof process !== 'undefined' && (process as any).env?.VITE_API_URL)
+      || (typeof process !== 'undefined' && (process as any).env?.REACT_APP_API_URL);
+    this.baseUrl = envBase || 'http://localhost:3001/api';
   }
 
   /**

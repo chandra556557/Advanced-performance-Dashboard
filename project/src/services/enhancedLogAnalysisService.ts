@@ -68,30 +68,40 @@ export class EnhancedLogAnalysisService {
    */
   static parseLogFile(content: string, logType: string = 'apache'): LogEntry[] {
     const lines = content.split('\n').filter(line => line.trim());
-    const entries: LogEntry[] = [];
 
-    console.log(`Parsing ${lines.length} log lines with type: ${logType}`);
-
-    for (const line of lines) {
-      try {
-        const entry = this.parseLogLine(line, logType);
-        if (entry) {
-          entries.push(entry);
+    const tryParse = (type: string): LogEntry[] => {
+      const out: LogEntry[] = [];
+      for (const line of lines) {
+        try {
+          const entry = this.parseLogLine(line, type);
+          if (entry) out.push(entry);
+        } catch (err) {
+          // ignore per-line failures
         }
-      } catch (error) {
-        console.warn('Failed to parse log line:', line, error);
       }
+      return out;
+    };
+
+    let entries: LogEntry[] = [];
+
+    if (logType.toLowerCase() === 'auto') {
+      const candidates = ['apache', 'nginx', 'iis', 'json', 'python', 'java'];
+      let best: { type: string; entries: LogEntry[] } = { type: 'apache', entries: [] };
+      for (const t of candidates) {
+        const res = tryParse(t);
+        if (res.length > best.entries.length) best = { type: t, entries: res };
+      }
+      entries = best.entries;
+      console.log(`Auto-detect selected ${best.type} with ${entries.length} entries`);
+    } else {
+      entries = tryParse(logType);
     }
 
     console.log(`Successfully parsed ${entries.length} entries out of ${lines.length} lines`);
-    
     if (entries.length === 0) {
       console.error('No entries were parsed successfully. Sample lines:');
-      lines.slice(0, 3).forEach((line, index) => {
-        console.error(`Line ${index + 1}:`, line);
-      });
+      lines.slice(0, 3).forEach((line, index) => console.error(`Line ${index + 1}:`, line));
     }
-
     return entries;
   }
 
@@ -106,6 +116,12 @@ export class EnhancedLogAnalysisService {
         return this.parseNginxLog(line);
       case 'iis':
         return this.parseIISLog(line);
+      case 'json':
+        return this.parseJsonLog(line);
+      case 'python':
+        return this.parsePythonLog(line);
+      case 'java':
+        return this.parseJavaLog(line);
       default:
         return this.parseApacheLog(line); // Default to Apache format
     }
@@ -177,10 +193,9 @@ export class EnhancedLogAnalysisService {
    * Parse IIS log format
    */
   private static parseIISLog(line: string): LogEntry | null {
-    // IIS W3C Extended Log Format
-    const regex = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}) (\S+) (\S+) (\S+) (\d+) (\d+) (\d+) (\S+) (\S+)/;
+    // IIS W3C Extended Log Format (simplified)
+    const regex = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}) (\S+) (\S+) (\S+) (\d{3}) (\d+)/;
     const match = line.match(regex);
-
     if (!match) return null;
 
     const [, date, time, ip, method, path, statusCode, responseSize] = match;
@@ -195,6 +210,107 @@ export class EnhancedLogAnalysisService {
       userAgent: '',
       referer: ''
     };
+  }
+
+  /**
+   * Parse JSON log lines: expects each line to be a JSON object with common fields
+   */
+  private static parseJsonLog(line: string): LogEntry | null {
+    try {
+      const obj = JSON.parse(line);
+      // Common mappings
+      const timestamp = obj.timestamp || obj.time || obj.ts || obj['@timestamp'];
+      const ip = obj.ip || obj.client_ip || obj.remote_addr || '';
+      const method = obj.method || obj.http_method || obj.request?.method || '';
+      const path = obj.path || obj.url || obj.request?.path || obj.request?.url || '';
+      const statusCode = parseInt(obj.status || obj.status_code || obj.response?.status || obj.code || 200);
+      const responseSize = parseInt(obj.size || obj.bytes_sent || obj.response?.size || 0);
+      const userAgent = obj.user_agent || obj.agent || obj.headers?.['user-agent'] || '';
+      const referer = obj.referer || obj.referrer || obj.headers?.referer || '';
+
+      if (!timestamp || !path) return null;
+
+      return {
+        timestamp: typeof timestamp === 'string' ? timestamp : new Date(timestamp).toISOString(),
+        ip,
+        method: method || 'GET',
+        path,
+        statusCode: isNaN(statusCode) ? 200 : statusCode,
+        responseSize: isNaN(responseSize) ? 0 : responseSize,
+        userAgent,
+        referer,
+      };
+    } catch {
+      return null; // not a JSON line
+    }
+  }
+
+  /**
+   * Parse Python app logs (e.g., uvicorn/gunicorn style)
+   * Example: 2024-09-01 12:34:56 INFO uvicorn.access: 127.0.0.1 - "GET /api/health HTTP/1.1" 200
+   */
+  private static parsePythonLog(line: string): LogEntry | null {
+    const regex = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2}).*?(\d+\.\d+\.\d+\.\d+) - "(\S+) (\S+)[^"]*" (\d{3})(?: (\d+))?/;
+    const match = line.match(regex);
+    if (!match) return null;
+
+    const [, date, time, ip, method, path, statusCode, responseSize] = match;
+    return {
+      timestamp: `${date}T${time}Z`,
+      ip,
+      method,
+      path,
+      statusCode: parseInt(statusCode),
+      responseSize: responseSize ? parseInt(responseSize) : 0,
+      userAgent: '',
+      referer: '',
+    };
+  }
+
+  /**
+   * Parse Java app logs (e.g., Spring Boot access log format)
+   * Example: 127.0.0.1 - - [01/Sep/2024:12:34:56 +0000] "GET /api/health HTTP/1.1" 200 123
+   * Or: 2024-09-01 12:34:56.789  INFO 12345 --- [nio-8080-exec-1] ... "GET /api/health" 200
+   */
+  private static parseJavaLog(line: string): LogEntry | null {
+    // Try Apache-style first (common for Tomcat/Spring access logs)
+    const apacheLike = this.parseApacheLog(line);
+    if (apacheLike) return apacheLike;
+
+    // Try Spring Boot application log with quoted request and status
+    let match = line.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})(?:\.\d+)? .*?\"(\S+) (\S+)[^\"]*\" (\d{3})(?: (\d+))?/);
+    if (match) {
+      const [, date, time, method, path, statusCode, responseSize] = match;
+      return {
+        timestamp: `${date}T${time}Z`,
+        ip: '',
+        method,
+        path,
+        statusCode: parseInt(statusCode),
+        responseSize: responseSize ? parseInt(responseSize) : 0,
+        userAgent: '',
+        referer: '',
+      };
+    }
+
+    // Try app log line with key-value pairs: status=500, method=POST, uri=/api/...
+    match = line.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})(?:\.\d+)? .*? - .*?status=(\d{3}).*?(?:method=(\S+))?.*?(?:uri=(\S+)|path=(\S+))?.*?(?:ip=(\S+))?.*?(?:referer=(\S+))?/);
+    if (match) {
+      const [, date, time, statusStr, method = 'GET', uri, pathAlt, ip = '', referer = ''] = match;
+      const path = uri || pathAlt || '';
+      return {
+        timestamp: `${date}T${time}Z`,
+        ip,
+        method,
+        path,
+        statusCode: parseInt(statusStr),
+        responseSize: 0,
+        userAgent: '',
+        referer,
+      };
+    }
+
+    return null;
   }
 
   /**
@@ -612,23 +728,35 @@ export class EnhancedLogAnalysisService {
   static createEnhancedResponse(
     entries: LogEntry[],
     originalFilename: string,
-    processingTime: number
+    processingTime: number,
+    inferredType?: string
   ): LogAnalysisResponse {
     const statistics = this.generateStatistics(entries);
     const aiInsights = this.generateAIInsights(entries, statistics);
 
+    const guessType = (): string => {
+      if (!entries.length) return 'unknown';
+      const methods = new Set(entries.map(e => e.method.toUpperCase()));
+      if ([...methods].some(m => ['TRACE','DEBUG','INFO','WARN','ERROR','FATAL'].includes(m))) return 'java';
+      if ([...methods].some(m => ['DEBUG','INFO','WARNING','ERROR','CRITICAL'].includes(m))) return 'python';
+      if ([...methods].some(m => ['GET','POST','PUT','DELETE','HEAD','PATCH','OPTIONS'].includes(m))) return 'apache';
+      return 'custom';
+    };
+
+    const detected = inferredType || guessType();
+
     return {
       success: true,
       analysisId: `analysis_${Date.now()}`,
-      detectedLogType: 'apache',
+      detectedLogType: detected,
       result: {
         totalEntries: entries.length,
         timeRange: {
           start: entries[0]?.timestamp,
           end: entries[entries.length - 1]?.timestamp
         },
-        logType: 'apache',
-        entries: entries.slice(0, 100), // Limit to first 100 entries for performance
+        logType: detected,
+        entries: entries.slice(0, 100),
         summary: {
           totalEntries: entries.length,
           timeRange: {
@@ -646,7 +774,7 @@ export class EnhancedLogAnalysisService {
       },
       metadata: {
         originalFilename,
-        fileSize: entries.length * 200, // Approximate
+        fileSize: entries.length * 200,
         processingTime,
         analyticsEnabled: {
           advanced: true,

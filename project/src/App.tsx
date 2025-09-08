@@ -60,7 +60,7 @@ const FileUploadDebugTest = lazy(() => import('./components/upload/FileUploadDeb
 const AIErrorDashboard = lazy(() => import('./components/AIErrorDashboard').then(module => ({ default: module.AIErrorDashboard })));
 const HistoricalDataManager = lazy(() => import('./components/HistoricalDataManager').then(module => ({ default: module.default })));
 const EnhancedTestComparison = lazy(() => import('./components/EnhancedTestComparison').then(module => ({ default: module.default })));
-const SelfTrainingAIDashboard = lazy(() => import('./components/SelfTrainingAIDashboard').then(module => ({ default: module.default })));
+const SelfTrainingAIDashboard = lazy(() => import('./components/SelfTrainingAIDashboard').then(module => ({ default: module.SelfTrainingAIDashboard })));
 
 // Keep frequently used components as regular imports
 import { ExportDialog } from './components/ExportDialog';

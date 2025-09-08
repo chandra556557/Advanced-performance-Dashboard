@@ -46,11 +46,26 @@ const authReducer = (state: AuthState, action: AuthAction): AuthState => {
   }
 };
 
+// Development mode: disable authentication by default
+const defaultUser: User = {
+  id: 'dev-user',
+  email: 'dev@example.com',
+  name: 'Developer',
+  role: 'admin',
+  permissions: [
+    { id: 'perf-view', name: 'Performance View', description: 'Access performance modules', module: 'performance' },
+    { id: 'analytics-view', name: 'Analytics View', description: 'Access analytics modules', module: 'analytics' },
+    { id: 'ai-view', name: 'AI View', description: 'Access AI modules', module: 'ai' },
+  ],
+  createdAt: new Date().toISOString(),
+  isActive: true,
+};
+
 const initialState: AuthState = {
-  user: null,
-  token: null,
-  isAuthenticated: false,
-  isLoading: true,
+  user: defaultUser,
+  token: 'dev-token',
+  isAuthenticated: true,
+  isLoading: false,
 };
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

@@ -28,6 +28,7 @@ import { SaveReportButton } from './SaveReportButton';
 // import CapacityPlanning from './CapacityPlanning';
 // import { CapacityPlanningDemoButton } from './CapacityPlanningDemoButton';
 import AIDashboard from './AIDashboard';
+import FallbackStatusIndicator from './FallbackStatusIndicator';
 import { saveHistoricalTest } from '../services/historicalDataService';
 import { trainFromAnalysis, predictPerformance } from '../services/selfTrainingAI';
 
@@ -331,6 +332,11 @@ const MainDashboard: React.FC<MainDashboardProps> = ({ jmeterAnalysis, onFileUpl
 
       {/* Tab Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Fallback Status Indicator */}
+        <div className="mb-6">
+          <FallbackStatusIndicator showDetails={true} autoHide={false} />
+        </div>
+        
         <div className="animate-fade-in">
           {renderTabContent()}
         </div>

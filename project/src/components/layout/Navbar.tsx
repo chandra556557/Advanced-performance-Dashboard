@@ -5,7 +5,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import ThemeToggle from '../ThemeToggle';
 import KeyboardShortcutsHelp from '../KeyboardShortcutsHelp';
 import GlobalSearch from '../GlobalSearch';
-// import { DatabaseStatus } from '../DatabaseStatus'; // Commented out for now - will be implemented in backend
+import { FallbackStatusIndicator } from '../FallbackStatusIndicator';
 import { useKeyboardShortcuts, createCommonShortcuts } from '../../hooks/useKeyboardShortcuts';
 
 interface NavbarProps {
@@ -94,8 +94,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeModule, onModuleChange, on
             {/* Keyboard Shortcuts Help */}
             <KeyboardShortcutsHelp shortcuts={shortcuts} />
 
-            {/* Database Status - will be implemented when backend is ready */}
-            {/* <DatabaseStatus /> */}
+            {/* Fallback Status Indicator */}
+            <FallbackStatusIndicator showDetails={false} autoHide={true} />
 
             {/* Theme Toggle */}
             <ThemeToggle variant="compact" />

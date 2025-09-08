@@ -18,8 +18,6 @@ import {
   Activity
 } from 'lucide-react';
 import { 
-  logAnalysisApi, 
-  LogAnalysisRequest, 
   LogAnalysisResponse,
   LogFormat,
   SupportedFormatsResponse 
@@ -46,23 +44,27 @@ export const UniversalLogUpload: React.FC<UniversalLogUploadProps> = ({
   const [validationResult, setValidationResult] = useState<any>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [useEnhancedAnalysis, setUseEnhancedAnalysis] = useState(true);
-  
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Load supported formats on component mount
+  // Load supported formats on component mount (disabled backend calls)
   useEffect(() => {
-    loadSupportedFormats();
+    // Skip fetching formats from backend to avoid network calls
+    setSupportedFormats({
+      success: true,
+      formats: {
+        webServer: [
+          { id: 'apache', name: 'Apache', description: 'Common & Combined Log Format', example: '', fields: [] },
+          { id: 'nginx', name: 'Nginx', description: 'Standard access log format', example: '', fields: [] },
+          { id: 'iis', name: 'IIS', description: 'W3C Extended Log Format', example: '', fields: [] }
+        ],
+        application: [],
+        custom: []
+      }
+    });
   }, []);
 
   const loadSupportedFormats = async () => {
-    try {
-      const formats = await logAnalysisApi.getSupportedFormats();
-      setSupportedFormats(formats);
-    } catch (error) {
-      console.error('Failed to load supported formats:', error);
-      // Continue without formats - we'll use enhanced analysis
-    }
+    // No-op: backend call disabled
   };
 
   const handleDrag = (e: React.DragEvent) => {
@@ -106,15 +108,35 @@ export const UniversalLogUpload: React.FC<UniversalLogUploadProps> = ({
     
     setValidating(true);
     try {
-      const result = await logAnalysisApi.validateLogFile(file, logType);
-      setValidationResult(result);
+      // Local validation: read a small chunk and try to parse
+      const text = await file.text();
+      const sample = text.split('\n').slice(0, 50).join('\n');
+      const entries = EnhancedLogAnalysisService.parseLogFile(sample, logType);
+      const isValid = entries.length > 0;
+      setValidationResult({
+        success: true,
+        validation: {
+          totalLines: sample.split('\n').length,
+          validLines: entries.length,
+          validationRate: entries.length / Math.max(1, sample.split('\n').length),
+          errors: isValid ? [] : ['No valid entries parsed'],
+          sampleLines: sample.split('\n').slice(0, 5),
+          isValid,
+          recommendation: isValid ? 'Format looks valid' : 'Check selected log type or use auto detection'
+        }
+      });
     } catch (error) {
       console.error('Validation failed:', error);
       setValidationResult({
         success: false,
         validation: {
+          totalLines: 0,
+          validLines: 0,
+          validationRate: 0,
+          errors: ['Validation failed'],
+          sampleLines: [],
           isValid: false,
-          errors: ['Validation failed']
+          recommendation: 'Could not parse sample lines'
         }
       });
     } finally {
@@ -129,28 +151,8 @@ export const UniversalLogUpload: React.FC<UniversalLogUploadProps> = ({
     setProgress(0);
     
     try {
-      let result: LogAnalysisResponse;
-
-      if (useEnhancedAnalysis) {
-        // Use enhanced analysis for better parsing and AI insights
-        result = await performEnhancedAnalysis(selectedFile);
-      } else {
-        // Use backend API
-        const options: LogAnalysisRequest = {
-          logType: selectedLogType as any,
-          customPattern: customPattern || undefined,
-          timezone,
-          outputFormat: 'json',
-          maxLines: 10000,
-          includeRawData: false,
-          enableRealTime: false
-        };
-
-        result = await logAnalysisApi.analyzeLogFile(selectedFile, options, (progress) => {
-          setProgress(progress);
-        });
-      }
-
+      // Always use client-side enhanced analysis (no backend calls)
+      const result: LogAnalysisResponse = await performEnhancedAnalysis(selectedFile);
       onAnalysisComplete(result);
     } catch (error) {
       console.error('Analysis failed:', error);
@@ -174,8 +176,8 @@ export const UniversalLogUpload: React.FC<UniversalLogUploadProps> = ({
           console.log('Selected log type:', selectedLogType);
           
           // Test parsing first
-          console.log('Testing log parsing...');
-          EnhancedLogAnalysisService.testParsing();
+          // Optional: can run a self-test
+          // EnhancedLogAnalysisService.testParsing();
           
           // Parse log entries
           const entries = EnhancedLogAnalysisService.parseLogFile(content, selectedLogType);
@@ -214,10 +216,13 @@ export const UniversalLogUpload: React.FC<UniversalLogUploadProps> = ({
           const processingTime = Date.now() - startTime;
           
           // Create enhanced response with AI insights
+          // Determine inferred type from selection if not auto
+          const inferredType = selectedLogType !== 'auto' ? selectedLogType : undefined;
           const result = EnhancedLogAnalysisService.createEnhancedResponse(
             entries,
             file.name,
-            processingTime
+            processingTime,
+            inferredType
           );
           
           resolve(result);
@@ -290,27 +295,7 @@ export const UniversalLogUpload: React.FC<UniversalLogUploadProps> = ({
         </p>
       </div>
 
-      {/* Enhanced Analysis Toggle */}
-      <div className="mb-6 p-4 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg border border-purple-200">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <Brain className="h-5 w-5 text-purple-600" />
-            <div>
-              <h3 className="font-semibold text-gray-900">AI-Powered Analysis</h3>
-              <p className="text-sm text-gray-600">Enhanced parsing with intelligent insights and anomaly detection</p>
-            </div>
-          </div>
-          <label className="relative inline-flex items-center cursor-pointer">
-            <input
-              type="checkbox"
-              checked={useEnhancedAnalysis}
-              onChange={(e) => setUseEnhancedAnalysis(e.target.checked)}
-              className="sr-only peer"
-            />
-            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-          </label>
-        </div>
-      </div>
+
 
       {/* File Upload Area */}
       <div

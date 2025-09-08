@@ -41,29 +41,81 @@ class LogAnalysisService {
 
     const content = sampleLines.join('\n');
 
-    // Detection patterns
+    // Enhanced detection patterns based on actual log samples
     const patterns = {
-      apache: /^\d+\.\d+\.\d+\.\d+.*\[.*\].*"(GET|POST|PUT|DELETE).*HTTP\/\d\.\d"/,
-      nginx: /^\d+\.\d+\.\d+\.\d+.*\[.*\].*"(GET|POST|PUT|DELETE).*"/,
-      iis: /^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}\s+(GET|POST|PUT|DELETE)/,
-      python: /(\.py:|python|traceback|import\s|from\s|warning:|error:|exception)/,
-      java: /(\.java:|exception|stacktrace|\.jar|java\.|org\.)/,
-      json: /^\s*\{.*\}\s*$/,
-      syslog: /(systemd|kernel|syslog|\/var\/log\/)/,
-      database: /(mysql|postgresql|mongodb|sql|database)/
+      apache: [
+        /^\d+\.\d+\.\d+\.\d+.*\[.*\].*"(GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH).*HTTP\/\d\.\d"/,
+        /^\d+\.\d+\.\d+\.\d+.*\[.*\].*"(GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH).*"/,
+        /^\d+\.\d+\.\d+\.\d+.*\[.*\].*"(GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH)/
+      ],
+      nginx: [
+        /^\d+\.\d+\.\d+\.\d+.*\[.*\].*"(GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH).*HTTP\/\d\.\d"/,
+        /^\d+\.\d+\.\d+\.\d+.*\[.*\].*"(GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH)/
+      ],
+      iis: [
+        /^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}\s+(GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH)/,
+        /^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}/
+      ],
+      python: [
+        /(\.py:|python|traceback|import\s|from\s|warning:|error:|exception|logging\.)/,
+        /^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2},\d{3}\s+\w+/
+      ],
+      java: [
+        /(\.java:|exception|stacktrace|\.jar|java\.|org\.|com\.|ERROR|WARN|INFO|DEBUG)/,
+        /^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}\s*\[[^\]]+\]\s*\w+/
+      ],
+      json: [
+        /^\s*\{.*\}\s*$/,
+        /^\s*\{.*"timestamp".*\}/,
+        /^\s*\{.*"level".*\}/,
+        /^\s*\{.*"message".*\}/
+      ],
+      syslog: [
+        /(systemd|kernel|syslog|\/var\/log\/|daemon|auth|mail|cron)/,
+        /^\w+\s+\d+\s+\d{2}:\d{2}:\d{2}/
+      ],
+      database: [
+        /(mysql|postgresql|mongodb|sql|database|connection|query|transaction)/
+      ]
     };
 
-    // Check each pattern
-    for (const [type, pattern] of Object.entries(patterns)) {
-      if (pattern.test(content)) {
-        this.logger.info(`Auto-detected log type: ${type}`, { filePath });
-        return type;
+    // Check each pattern with scoring
+    const scores = {};
+    
+    for (const [type, typePatterns] of Object.entries(patterns)) {
+      scores[type] = 0;
+      
+      for (const pattern of typePatterns) {
+        if (pattern.test(content)) {
+          scores[type] += 1;
+        }
       }
     }
 
-    // Default to custom if no pattern matches
-    this.logger.info('Could not auto-detect log type, defaulting to custom', { filePath });
-    return 'custom';
+    // Find the type with highest score
+    let bestType = 'custom';
+    let bestScore = 0;
+    
+    for (const [type, score] of Object.entries(scores)) {
+      if (score > bestScore) {
+        bestScore = score;
+        bestType = type;
+      }
+    }
+
+    // Additional validation for web server logs
+    if (bestType === 'apache' || bestType === 'nginx') {
+      // Verify it's actually a web server log by checking for HTTP methods
+      const httpMethodPattern = /"(GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH)\s+[^\s]+\s+HTTP\/\d\.\d"/;
+      if (!httpMethodPattern.test(content)) {
+        // If no HTTP methods found, it might be a different type
+        this.logger.warn('Web server log detected but no HTTP methods found, defaulting to custom');
+        bestType = 'custom';
+      }
+    }
+
+    this.logger.info(`Auto-detected log type: ${bestType} (score: ${bestScore})`, { filePath });
+    return bestType;
   }
 
   /**
@@ -808,23 +860,217 @@ class LogAnalysisService {
   }
 
   parseApacheLogLine(line, baseEntry) {
-    // Simplified Apache log parsing
-    const match = line.match(/^(\S+)\s+\S+\s+\S+\s+\[([^\]]+)\]\s+"([^"]+)"\s+(\d+)\s+(\d+|-)/);
-    if (match) {
-      return {
-        ...baseEntry,
-        parsed_ip: match[1],
-        parsed_timestamp: match[2],
-        parsed_request: match[3],
-        parsed_status: match[4],
-        parsed_size: match[5] === '-' ? 0 : parseInt(match[5])
-      };
+    // Enhanced Apache log parsing with multiple fallback patterns
+    const patterns = [
+      // Pattern 1: Standard Apache Common/Combined format (more flexible)
+      // IP - - [timestamp] "method path protocol" status size [referer] [user-agent]
+      /^(\S+)\s+\S+\s+\S+\s+\[([^\]]+)\]\s+"([^"]*?)"\s+(\d+)\s+(\d+|-)/,
+      
+      // Pattern 2: More flexible format handling variations
+      /^(\S+)\s+\S+\s+\S+\s+\[([^\]]+)\]\s+"(\S+)\s+([^"]*?)(?:\s+HTTP\/[^"]*)"\s+(\d+)\s+(\d+|-)/,
+      
+      // Pattern 3: Handle logs without quotes around request
+      /^(\S+)\s+\S+\s+\S+\s+\[([^\]]+)\]\s+(\S+)\s+(\S+)\s+(\S+)\s+(\d+)\s+(\d+|-)/,
+      
+      // Pattern 4: Very flexible pattern for edge cases
+      /^(\S+)\s+.*?\[([^\]]+)\]\s+"?([^"]*?)"?\s+(\d+)\s+(\d+|-)/,
+      
+      // Pattern 5: Handle logs with different spacing
+      /^(\S+)\s+\S+\s+\S+\s+\[([^\]]+)\]\s+"([^"]*?)"\s+(\d+)\s+(\S+)/
+    ];
+
+    for (let i = 0; i < patterns.length; i++) {
+      const match = line.match(patterns[i]);
+      if (match) {
+        this.logger.debug(`Apache pattern ${i + 1} matched for line: ${line.substring(0, 100)}...`);
+        
+        let ip, timestamp, request, responseCode, responseSize;
+        
+        if (i === 0) {
+          // Standard format
+          [, ip, timestamp, request, responseCode, responseSize] = match;
+        } else if (i === 1) {
+          // Method + path format
+          [, ip, timestamp, method, path, responseCode, responseSize] = match;
+          request = `${method} ${path}`;
+        } else if (i === 2) {
+          // No quotes format
+          [, ip, timestamp, method, path, protocol, responseCode, responseSize] = match;
+          request = `${method} ${path}`;
+        } else if (i === 3) {
+          // Very flexible format
+          [, ip, timestamp, request, responseCode, responseSize] = match;
+        } else {
+          // Last fallback
+          [, ip, timestamp, request, responseCode, responseSize] = match;
+        }
+
+        // Parse the request to extract method and URL
+        const requestParts = request.trim().split(/\s+/);
+        const method = requestParts[0] || 'GET';
+        const url = requestParts[1] || '/';
+        
+        // Parse timestamp
+        let parsedTimestamp;
+        try {
+          parsedTimestamp = this.parseApacheTimestamp(timestamp);
+        } catch (error) {
+          this.logger.warn(`Failed to parse timestamp: ${timestamp}, using current time`);
+          parsedTimestamp = new Date().toISOString();
+        }
+
+        return {
+          ...baseEntry,
+          parsed_ip: ip,
+          parsed_timestamp: timestamp,
+          parsed_method: method,
+          parsed_url: url,
+          parsed_request: request,
+          parsed_status: parseInt(responseCode),
+          parsed_size: responseSize === '-' ? 0 : parseInt(responseSize) || 0,
+          timestamp: parsedTimestamp
+        };
+      }
     }
+
+    // If no pattern matches, log the line for debugging
+    this.logger.debug(`No Apache pattern matched for line: ${line.substring(0, 100)}...`);
     return { ...baseEntry, parsed_message: line };
   }
 
+  /**
+   * Parse Apache timestamp format: [dd/MMM/yyyy:HH:mm:ss ±HHMM]
+   */
+  parseApacheTimestamp(timestamp) {
+    // Example: 13/Aug/2025:16:11:17 +0000
+    const match = timestamp.match(/(\d{1,2})\/(\w{3})\/(\d{4}):(\d{2}):(\d{2}):(\d{2})\s*([-+]\d{4})?/);
+    if (!match) {
+      // Try alternative formats
+      const altMatch = timestamp.match(/(\d{1,2})\/(\w{3})\/(\d{4})\s+(\d{2}):(\d{2}):(\d{2})/);
+      if (altMatch) {
+        const [, day, monthStr, year, hour, minute, second] = altMatch;
+        const monthMap = {
+          'Jan': 0, 'Feb': 1, 'Mar': 2, 'Apr': 3, 'May': 4, 'Jun': 5,
+          'Jul': 6, 'Aug': 7, 'Sep': 8, 'Oct': 9, 'Nov': 10, 'Dec': 11
+        };
+        
+        const date = new Date(
+          parseInt(year),
+          monthMap[monthStr] || 0,
+          parseInt(day),
+          parseInt(hour),
+          parseInt(minute),
+          parseInt(second)
+        );
+        
+        return date.toISOString();
+      }
+      
+      // If all else fails, try to parse as a standard date
+      const fallbackDate = new Date(timestamp);
+      if (!isNaN(fallbackDate.getTime())) {
+        return fallbackDate.toISOString();
+      }
+      
+      // Return current time as last resort
+      this.logger.warn(`Could not parse timestamp: ${timestamp}, using current time`);
+      return new Date().toISOString();
+    }
+    
+    const [, day, monthStr, year, hour, minute, second, timezone] = match;
+    const monthMap = {
+      'Jan': 0, 'Feb': 1, 'Mar': 2, 'Apr': 3, 'May': 4, 'Jun': 5,
+      'Jul': 6, 'Aug': 7, 'Sep': 8, 'Oct': 9, 'Nov': 10, 'Dec': 11
+    };
+    
+    const date = new Date(
+      parseInt(year),
+      monthMap[monthStr] || 0,
+      parseInt(day),
+      parseInt(hour),
+      parseInt(minute),
+      parseInt(second)
+    );
+    
+    return date.toISOString();
+  }
+
   parseNginxLogLine(line, baseEntry) {
-    // Similar to Apache for now
+    // Enhanced Nginx log parsing with multiple patterns
+    const patterns = [
+      // Pattern 1: Standard Nginx format: $remote_addr - $remote_user [$time_local] "$request" $status $bytes_sent
+      /^(\S+)\s+\S+\s+\S+\s+\[([^\]]+)\]\s+"([^"]+)"\s+(\d+)\s+(\d+|-)/,
+      
+      // Pattern 2: Nginx with referer and user-agent
+      /^(\S+)\s+\S+\s+\S+\s+\[([^\]]+)\]\s+"([^"]+)"\s+(\d+)\s+(\d+|-)\s+"([^"]*)"\s+"([^"]*)"/,
+      
+      // Pattern 3: More flexible Nginx format
+      /^(\S+)\s+.*?\[([^\]]+)\]\s+"([^"]*?)"\s+(\d+)\s+(\S+)/,
+      
+      // Pattern 4: Handle logs without quotes
+      /^(\S+)\s+\S+\s+\S+\s+\[([^\]]+)\]\s+(\S+)\s+(\S+)\s+(\d+)\s+(\d+|-)/,
+      
+      // Pattern 5: Very flexible pattern for edge cases
+      /^(\S+)\s+.*?\[([^\]]+)\]\s+"?([^"]*?)"?\s+(\d+)\s+(\S+)/
+    ];
+
+    for (let i = 0; i < patterns.length; i++) {
+      const match = line.match(patterns[i]);
+      if (match) {
+        this.logger.debug(`Nginx pattern ${i + 1} matched for line: ${line.substring(0, 100)}...`);
+        
+        let ip, timestamp, request, responseCode, responseSize, referer, userAgent;
+        
+        if (i === 0) {
+          // Standard format
+          [, ip, timestamp, request, responseCode, responseSize] = match;
+        } else if (i === 1) {
+          // With referer and user-agent
+          [, ip, timestamp, request, responseCode, responseSize, referer, userAgent] = match;
+        } else if (i === 2) {
+          // Flexible format
+          [, ip, timestamp, request, responseCode, responseSize] = match;
+        } else if (i === 3) {
+          // No quotes format
+          [, ip, timestamp, method, path, responseCode, responseSize] = match;
+          request = `${method} ${path}`;
+        } else {
+          // Last fallback
+          [, ip, timestamp, request, responseCode, responseSize] = match;
+        }
+
+        // Parse the request to extract method and URL
+        const requestParts = request.trim().split(/\s+/);
+        const method = requestParts[0] || 'GET';
+        const url = requestParts[1] || '/';
+        
+        // Parse timestamp (Nginx uses similar format to Apache)
+        let parsedTimestamp;
+        try {
+          parsedTimestamp = this.parseApacheTimestamp(timestamp);
+        } catch (error) {
+          this.logger.warn(`Failed to parse Nginx timestamp: ${timestamp}, using current time`);
+          parsedTimestamp = new Date().toISOString();
+        }
+
+        return {
+          ...baseEntry,
+          parsed_ip: ip,
+          parsed_timestamp: timestamp,
+          parsed_method: method,
+          parsed_url: url,
+          parsed_request: request,
+          parsed_status: parseInt(responseCode),
+          parsed_size: responseSize === '-' ? 0 : parseInt(responseSize) || 0,
+          parsed_referer: referer || undefined,
+          parsed_user_agent: userAgent || undefined,
+          timestamp: parsedTimestamp
+        };
+      }
+    }
+
+    // If no pattern matches, try Apache parsing as fallback
+    this.logger.debug(`No Nginx pattern matched, trying Apache parsing as fallback`);
     return this.parseApacheLogLine(line, baseEntry);
   }
 

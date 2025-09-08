@@ -77,15 +77,45 @@ export const AIRealtimeDashboard: React.FC = () => {
   const [analytics, setAnalytics] = useState<RealtimeAnalytics | null>(null);
   const [connectionStatus, setConnectionStatus] = useState<'connecting' | 'connected' | 'disconnected'>('disconnected');
   
+  // Feature flag to fully disable real-time (WebSocket + polling)
+  const enableRealtime = ((import.meta as any)?.env?.VITE_ENABLE_REALTIME === 'true')
+    || (typeof process !== 'undefined' && (process as any).env?.VITE_ENABLE_REALTIME === 'true');
+  
   const wsRef = useRef<WebSocket | null>(null);
   const logsEndRef = useRef<HTMLDivElement>(null);
 
-  // WebSocket connection for real-time data
+  // Helper function to get anomaly risk color
+  const getAnomalyRiskColor = (risk: string): string => {
+    switch (risk.toLowerCase()) {
+      case 'high':
+        return 'bg-red-100 text-red-800';
+      case 'medium':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'low':
+        return 'bg-green-100 text-green-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  // WebSocket connection for real-time data (disabled when enableRealtime is false)
   useEffect(() => {
+    if (!enableRealtime) {
+      setConnectionStatus('disconnected');
+      return;
+    }
+
     const connectWebSocket = () => {
       try {
         setConnectionStatus('connecting');
-        const ws = new WebSocket('ws://localhost:3002');
+        const wsUrl = (import.meta as any)?.env?.VITE_WS_URL
+          || (typeof process !== 'undefined' && (process as any).env?.VITE_WS_URL);
+        if (!wsUrl) {
+          console.warn('VITE_WS_URL not set; real-time WebSocket is disabled. Set VITE_WS_URL to enable.');
+          setConnectionStatus('disconnected');
+          return;
+        }
+        const ws = new WebSocket(wsUrl);
         
         ws.onopen = () => {
           console.log('Connected to AI Dashboard WebSocket');
@@ -155,7 +185,7 @@ export const AIRealtimeDashboard: React.FC = () => {
         wsRef.current.close();
       }
     };
-  }, [isPaused]);
+  }, [isPaused, enableRealtime]);
 
   // Auto-scroll to latest logs
   useEffect(() => {
@@ -164,8 +194,10 @@ export const AIRealtimeDashboard: React.FC = () => {
     }
   }, [realtimeLogs, isPaused]);
 
-  // Fetch analytics data periodically
+  // Fetch analytics data periodically (disabled when enableRealtime is false)
   useEffect(() => {
+    if (!enableRealtime) return;
+
     const fetchAnalytics = async () => {
       try {
         const response = await fetch('/api/logs/realtime-analytics');
@@ -182,7 +214,7 @@ export const AIRealtimeDashboard: React.FC = () => {
     const interval = setInterval(fetchAnalytics, 10000); // Update every 10 seconds
 
     return () => clearInterval(interval);
-  }, []);
+  }, [enableRealtime]);
 
   const getSeverityColor = (severity: string) => {
     switch (severity?.toLowerCase()) {
@@ -194,14 +226,7 @@ export const AIRealtimeDashboard: React.FC = () => {
     }
   };
 
-  const getAnomalyRiskColor = (risk: string) => {
-    switch (risk?.toLowerCase()) {
-      case 'high': return 'text-red-600 bg-red-100';
-      case 'medium': return 'text-yellow-600 bg-yellow-100';
-      case 'low': return 'text-green-600 bg-green-100';
-      default: return 'text-gray-600 bg-gray-100';
-    }
-  };
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-6">
